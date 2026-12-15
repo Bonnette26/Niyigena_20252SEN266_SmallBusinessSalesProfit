@@ -1,1 +1,21 @@
+﻿# Oracle and temporary files
+*.log
+*.trc
+*.trm
+*.tmp
+*.bak
+*.before_inout_backup
+
+# Excel and PowerPoint temporary lock files
 ~$*
+
+# Power BI temporary files
+*.pbit
+
+# Windows files
+Thumbs.db
+Desktop.ini
+
+# Credentials and environment files
+.env
+*.env

@@ -1,0 +1,164 @@
+# PHASE VI REPORT
+## Advanced Programming and Auditing
+
+**Project:** Small Business Sales and Profit Tracking System  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Student:** NIYIGENA Bonnette  
+**Student ID:** 20252SEN266  
+**Group:** I  
+**Database:** Oracle Database 26ai Free  
+**PDB:** I_20252SEN266_BONNETTE_SBS_DB
+
+## 1. Introduction
+
+Phase VI focuses on advanced PL/SQL programming, database security, business-day restrictions, triggers, auditing, and SQL performance analysis.
+
+The objective was to protect important business operations, enforce business rules, and maintain records of database activities.
+
+## 2. Implementation
+
+The following database objects were implemented:
+
+- **HOLIDAYS table:** Stores holiday dates and names.
+- **FN_CHECK_BUSINESS_DAY:** Checks whether a date is a permitted business day.
+- **PR_LOG_AUDIT:** Records database operations and their results.
+- **Simple triggers:** Protect INSERT, UPDATE, and DELETE operations on PRODUCTS.
+- **Compound trigger:** Implements statement-level business-day checking and auditing for INSERT, UPDATE, and DELETE operations on SALES.
+
+Holiday dates are entered into the HOLIDAYS table in advance. The function checks whether the attempted transaction date is a weekday or a registered holiday.
+
+## 3. Testing Results
+
+| Test | Actual result |
+|---|---|
+| Function on weekday | DENIED |
+| Function on weekend | ALLOWED |
+| Function on registered holiday | DENIED |
+| Audit procedure test | Successful |
+| PRODUCTS INSERT on weekday | Rejected with ORA-20071 |
+| PRODUCTS UPDATE on weekday | Rejected with ORA-20072 |
+| PRODUCTS DELETE on weekday | Rejected with ORA-20072 |
+| Insufficient UPDATE privilege | Rejected with ORA-41900 |
+| Bind-variable SQL injection test | Executed |
+| Simple triggers | Compiled successfully |
+| Compound trigger | Compiled successfully |
+
+The insufficient privilege test used the PHASE6_LIMITED account. This account received SELECT permission on PRODUCTS but was not granted UPDATE permission. Oracle rejected the UPDATE operation with ORA-41900.
+
+**Testing limitation:** The compound trigger on SALES compiled successfully, but a separate SALES DML execution test was not completed. Therefore, its runtime behavior is not reported as tested.
+
+## 4. Auditing and Database Security
+
+The PR_LOG_AUDIT procedure records:
+
+- Table name
+- Operation type
+- Record ID
+- Action date
+- Database user
+- Operation result (ALLOWED or DENIED)
+
+The procedure uses `PRAGMA AUTONOMOUS_TRANSACTION`. This allows audit records to be committed independently of the main transaction, including records for denied operations.
+
+Database privileges also control which users can access or modify tables. The PHASE6_LIMITED test demonstrated that a user without UPDATE permission cannot modify PRODUCTS.
+
+## 5. SQL Injection Protection
+
+A bind-variable test was executed using input containing SQL-like characters.
+
+Bind variables separate user input from SQL instructions. This helps prevent user input from being interpreted as executable SQL code.
+
+The test was executed, but no specific result count is reported because the count output was not recorded.
+
+## 6. SQL Trace and TKPROF Analysis
+
+Two SQL Trace transactions were analyzed using TKPROF.
+
+| Metric | Transaction 1 | Transaction 2 |
+|---|---:|---:|
+| User SQL statements | 5 | 6 |
+| Internal SQL statements | 24 | 8 |
+| Parse calls | 5 | 8 |
+| Execute calls | 5 | 8 |
+| Fetch calls | 3 | 4 |
+| CPU time | 0.09 s | 0.11 s |
+| Elapsed time | 0.20 s | 0.21 s |
+| Disk reads | 8 | 7 |
+| Query gets | 49 | 1,332 |
+| Trace duration | 40 s | 16 s |
+
+**Analysis:** Transaction 2 had more user SQL statements and query gets. However, both transactions had similar elapsed times. Transaction 1 had more internal SQL statements.
+
+Trace duration represents the period during which tracing was active, not the execution time of an individual query.
+
+The TKPROF output files are stored in the `trace` folder as `transaction1.txt` and `transaction2.txt`.
+
+## 7. Answers to Phase VI Questions
+
+**1. How are upcoming holidays handled?**
+
+Holiday dates are entered into the HOLIDAYS table in advance. The function checks whether the attempted transaction date matches a registered holiday. The administrator must maintain the upcoming holiday dates.
+
+**2. Why use a compound trigger?**
+
+A compound trigger combines multiple timing sections in one trigger. It is used on SALES to implement statement-level checking and auditing in one trigger.
+
+**3. How are denied operations audited?**
+
+The audit procedure uses `PRAGMA AUTONOMOUS_TRANSACTION`. This allows audit records to be committed independently of the main transaction.
+
+**4. What are Parse, Execute, and Fetch?**
+
+- Parse: Oracle checks and prepares an SQL statement.
+- Execute: Oracle runs the statement.
+- Fetch: Oracle retrieves query results.
+
+**5. How does the system control access?**
+
+Triggers restrict operations on PRODUCTS and SALES. Database privileges also control which users can access or modify database objects. The PHASE6_LIMITED test confirmed that an account without UPDATE permission cannot update PRODUCTS.
+
+**6. How is SQL injection reduced?**
+
+Bind variables separate input values from SQL instructions, reducing SQL injection risks.
+
+**7. How are weekdays, weekends, and holidays tested?**
+
+The function receives a date and checks its day and whether it exists in HOLIDAYS. Weekdays and registered holidays are denied, while permitted weekends are allowed.
+
+**8. What are the limitations and possible improvements?**
+
+The current triggers protect PRODUCTS and SALES. The compound trigger compiled successfully, but a separate runtime test on SALES remains to be performed. Future improvements could extend business-day restrictions and auditing to other important tables.
+
+## 8. Screenshots and Supporting Files
+
+The following evidence was prepared:
+
+1. `01_holidays_table_created.png`
+2. `02_function_compiled.png`
+3. `03_audit_procedure_compiled.png`
+4. `04_simple_triggers_compiled.png`
+5. `05_compound_trigger_compiled.png`
+6. `06_business_day_function_test.png`
+7. `07_holiday_test.png`
+8. `08_audit_log_records.png`
+9. `09_audit_procedure_test.png`
+10. `10_denied_insert_test.png`
+11. `11_update_delete_test.png`
+12. `12_sql_trace_transaction1.png`
+13. `13_sql_trace_transaction2.png`
+14. `14_tkprof_reports_created.png`
+15. `15_sql_injection_protection.png`
+16. `16_insufficient_privileges.png`
+
+Supporting SQL scripts are stored in the `plsql/triggers` and `queries` folders. TKPROF reports are stored in the `trace` folder.
+
+## 9. Conclusion
+
+Phase VI provided practical experience in advanced PL/SQL programming, triggers, auditing, database security, bind variables, and performance analysis.
+
+The completed tests demonstrated business-day restrictions on PRODUCTS, independent audit logging, and database privilege enforcement.
+
+The project also produced SQL Trace and TKPROF reports for performance analysis. The compound trigger on SALES was compiled successfully, with its separate runtime test remaining a limitation.
+
+**Prepared by:** NIYIGENA Bonnette  
+**Student ID:** 20252SEN266

@@ -1,0 +1,81 @@
+﻿erDiagram
+
+    SUPPLIERS {
+        NUMBER supplier_id PK
+        VARCHAR2 supplier_name
+        VARCHAR2 phone
+        VARCHAR2 email
+        VARCHAR2 address
+    }
+
+    CUSTOMERS {
+        NUMBER customer_id PK
+        VARCHAR2 customer_name
+        VARCHAR2 source_customer_ref UK
+        VARCHAR2 phone
+        VARCHAR2 email
+        VARCHAR2 country
+    }
+
+    USERS {
+        NUMBER user_id PK
+        VARCHAR2 username UK
+        VARCHAR2 password_hash
+        VARCHAR2 full_name
+        VARCHAR2 role CK
+        NUMBER is_active CK
+    }
+
+    PRODUCTS {
+        NUMBER product_id PK
+        NUMBER supplier_id FK
+        VARCHAR2 stock_code UK
+        VARCHAR2 product_name
+        NUMBER selling_price CK
+        NUMBER purchase_cost CK
+        NUMBER stock_quantity CK
+    }
+
+    SALES {
+        NUMBER sale_id PK
+        NUMBER customer_id FK
+        NUMBER user_id FK
+        VARCHAR2 invoice_no UK
+        DATE sale_date
+        VARCHAR2 status CK
+    }
+
+    SALE_DETAILS {
+        NUMBER sale_detail_id PK
+        NUMBER sale_id FK
+        NUMBER product_id FK
+        NUMBER quantity CK
+        NUMBER unit_price CK
+        NUMBER unit_cost CK
+    }
+
+    EXPENSES {
+        NUMBER expense_id PK
+        NUMBER user_id FK
+        VARCHAR2 category
+        NUMBER amount CK
+        DATE expense_date
+        VARCHAR2 description
+    }
+
+    AUDIT_LOG {
+        NUMBER audit_id PK
+        NUMBER user_id FK
+        VARCHAR2 table_name
+        VARCHAR2 action_type CK
+        NUMBER record_id
+        DATE action_date
+    }
+
+    SUPPLIERS o|--o{ PRODUCTS : "SET NULL"
+    CUSTOMERS o|--o{ SALES : "NO ACTION"
+    USERS ||--o{ SALES : "NO ACTION"
+    SALES ||--|{ SALE_DETAILS : "CASCADE"
+    PRODUCTS ||--o{ SALE_DETAILS : "NO ACTION"
+    USERS ||--o{ EXPENSES : "NO ACTION"
+    USERS o|--o{ AUDIT_LOG : "SET NULL"
