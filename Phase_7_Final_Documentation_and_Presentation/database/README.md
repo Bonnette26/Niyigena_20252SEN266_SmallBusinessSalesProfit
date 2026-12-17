@@ -21,8 +21,9 @@ This phase creates the relational database structure, loads staging data, cleans
 
 ### DML
 5. `dml/05_staging_load.sql` – Creates the raw staging table.
-6. `dml/06_clean.sql` – Trims values and removes invalid and duplicate staging records.
-7. `dml/07_load_tables.sql` – Loads sample and cleaned data into final tables.
+6. `dml/STAGING_DATA_IMPORT_GUIDE.md` – Explains how to prepare the CSV copy and import it into the existing staging table using SQL Developer.
+7. `dml/06_clean.sql` – Trims values and removes invalid and duplicate staging records.
+8. `dml/07_load_tables.sql` – Loads sample and cleaned data into final tables.
 
 ### Tests
 8. `tests/08_constraint_tests.sql` – Tests constraints.
@@ -44,6 +45,7 @@ The `queries/phase4/` folder contains examples of:
 - Ensure the session is connected to `I_20252SEN266_BONNETTE_SBS_DB`.
 - Create tables before applying constraints, indexes, and views.
 - Create the staging table before loading or cleaning staging data.
+- Follow `dml/STAGING_DATA_IMPORT_GUIDE.md` to import the CSV copy into `STG_RETAIL_RAW` and verify the row count before cleaning.
 - Load the source data into the staging table before running the cleaning script.
 - Run the final loading script after staging data has been cleaned.
 - Run validation scripts after loading.
@@ -59,4 +61,4 @@ The `queries/phase4/` folder contains examples of:
 
 ## Important Data Note
 
-The Online Retail source data is processed through a staging table. The operational project schema contains business entities such as PRODUCTS, SALES, SALE_DETAILS, CUSTOMERS, SUPPLIERS, and USERS.
+The Online Retail source data is intended to be processed through a staging table. The staging import guide documents the manual SQL Developer CSV import procedure; it does not prove that the complete 541,909-row workbook has been imported into the current database. The operational project schema contains business entities such as PRODUCTS, SALES, SALE_DETAILS, CUSTOMERS, SUPPLIERS, and USERS.
